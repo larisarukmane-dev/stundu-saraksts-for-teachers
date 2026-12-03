@@ -70,6 +70,7 @@ h3{margin:14px 0 4px;font-size:1.05rem}
 <div class="w">
 <h1>Stundu saraksts</h1>
 <p class="sub">7.12.2026. – 11.12.2026.</p>
+<div class="bar"><button class="sm" id="w0">Šī nedēļa 7.–11.12.</button><button class="sm" id="w1">Nākamā 14.–18.12.</button></div>
 <div class="top" id="top"><button data-v="s">Saraksts</button><button data-v="c">Stundu izmaiņas</button><button data-v="k">Ciklogramma</button><button data-v="d">Noslodze pa dienām</button><button data-v="l">Noslodze nedēļā</button></div>
 
 <section class="v" id="vs">
@@ -101,7 +102,12 @@ h3{margin:14px 0 4px;font-size:1.05rem}
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-const DAYS=[["Pirmdiena","7.12."],["Otrdiena","8.12."],["Trešdiena","9.12."],["Ceturtdiena","10.12."],["Piektdiena","11.12."]];
+const WN=["Pirmdiena","Otrdiena","Trešdiena","Ceturtdiena","Piektdiena"];
+const WEEKS=[{d:["7.12.","8.12.","9.12.","10.12.","11.12."],s:"7.12.2026. – 11.12.2026."},{d:["14.12.","15.12.","16.12.","17.12.","18.12."],s:"14.12.2026. – 18.12.2026."}];
+let WK=0;try{WK=+localStorage.getItem("wk")||0}catch(e){}
+const DAYS=WN.map((n,i)=>[n,WEEKS[WK].d[i]]);
+document.querySelector(".sub").textContent=WEEKS[WK].s;
+[0,1].forEach(i=>{const b=$("w"+i);if(i===WK){b.style.background="var(--acc)";b.style.color="#fff"}b.onclick=()=>{try{localStorage.setItem("wk",i)}catch(e){}location.reload()}});
 const SH=["Pr","Ot","Tr","Ce","Pk"];
 const K="Klienta aprūpes process un pašaprūpe|Siliņa Benita";
 const IKT="Informācijas un komunikācijas tehnoloģijas (1., 2.līmenis)|Ungurs Guntis";
@@ -145,11 +151,11 @@ const g={
 };
 Object.keys(g).forEach(n=>g[n]=g[n].map(d=>d.map(t=>({t,st:""}))));
 return g};
-const KEY="sched-v4",CK="ap1-changes-v1";
+const KEY="sched-v4"+(WK?"-w2":""),CK="ap1-changes-v1";
 const ADM=true;
 const rd=(k,f)=>{if(!ADM)return f;try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?f:v}catch(e){return f}};
 const APPVER="2026-12-07";
-if(ADM){try{if(localStorage.getItem("appver")!==APPVER){Object.keys(localStorage).filter(k=>k==="sched-v4"||k==="sched-v3"||k==="ap1-schedule-v2"||k.indexOf("seeded-")===0).forEach(k=>localStorage.removeItem(k));localStorage.setItem("appver",APPVER)}}catch(e){}}
+if(ADM){try{if(localStorage.getItem("appver")!==APPVER){Object.keys(localStorage).filter(k=>k.indexOf("sched-v4")===0||k==="sched-v3"||k==="ap1-schedule-v2"||k.indexOf("seeded-")===0).forEach(k=>localStorage.removeItem(k));localStorage.setItem("appver",APPVER)}}catch(e){}}
 let ST=rd(KEY,null);
 if(!ST)ST={g:DEF(),cur:"AP1"};
 let C=rd(CK,[]);
@@ -157,7 +163,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 const saveC=()=>{try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}};
 const pal=["#3b5bdb","#e8590c","#2f9e44","#ae3ec9","#0c8599","#c2255c","#f08c00"],colors={};
 const col=n=>colors[n]||(colors[n]=pal[Object.keys(colors).length%pal.length]);
-const _d=Math.floor((new Date().setHours(0,0,0,0)-new Date(2026,11,7))/864e5),wd=_d>=0&&_d<5?_d:-1;
+const _d=Math.floor((new Date().setHours(0,0,0,0)-new Date(2026,11,7+7*WK))/864e5),wd=_d>=0&&_d<5?_d:-1;
 let curDay=wd>=0?wd:0,loadDay=curDay,view="s";
 const G=()=>ST.g[ST.cur];
 const BELL=[["8.20","9.00"],["9.10","9.50"],["10.00","10.40"],["10.50","11.30"],["12.00","12.40"],["12.50","13.30"],["13.40","14.20"],["14.30","15.10"]];
@@ -223,7 +229,7 @@ $("gadd").onclick=()=>{const n=(prompt("Grupas nosaukums (piem., AP2):")||"").tr
 $("gdel").onclick=()=>{if(Object.keys(ST.g).length<2)return alert("Jāpaliek vismaz vienai grupai.");
  if(!confirm("Dzēst grupu "+ST.cur+"?"))return;delete ST.g[ST.cur];ST.cur=Object.keys(ST.g)[0];save();rSched()};
 $("reset").onclick=()=>{if(!confirm("Atjaunot visus sarakstus no faila? Tavi labojumi šajā ierīcē tiks dzēsti."))return;
- try{Object.keys(localStorage).filter(k=>k==="sched-v4"||k==="sched-v3"||k==="ap1-schedule-v2"||k.indexOf("seeded-")===0).forEach(k=>localStorage.removeItem(k))}catch(e){}
+ try{Object.keys(localStorage).filter(k=>k.indexOf("sched-v4")===0||k==="sched-v3"||k==="ap1-schedule-v2"||k.indexOf("seeded-")===0).forEach(k=>localStorage.removeItem(k))}catch(e){}
  location.reload()};
 
 /* stundu izmaiņas */
