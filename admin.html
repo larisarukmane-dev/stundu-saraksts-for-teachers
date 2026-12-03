@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stundu saraksts (admin)</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mut:#6b7385;--line:#e3e6ef;--acc:#3b5bdb;--today:#fff6d6;--or:#e8590c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2030;--tx:#e8ebf4;--mut:#9aa3b8;--line:#2b3247;--acc:#8ea2ff;--today:#3a3416}}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:1100px;margin:auto;padding:0 16px}
+h1{margin:0;font-size:1.5rem;padding-top:16px}
+.sub{color:var(--mut);font-size:.9rem;margin:4px 0 10px}
+.top,.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+.top button,.tabs button{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:8px 13px;border-radius:999px;font-size:.9rem;white-space:nowrap;cursor:pointer}
+.top button.on,.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.v{display:none}.v.on{display:block}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+select,.sm{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:8px;padding:7px 10px;font-size:.95rem}
+#app{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;padding:8px 0 20px}
+.day,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.day.today{background:var(--today)}
+.day h2{margin:0 0 8px;font-size:1.1rem;display:flex;justify-content:space-between;align-items:baseline}
+.day h2 span{font-size:.85rem;color:var(--mut);font-weight:400}
+.l{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);align-items:flex-start}
+.n{width:22px;flex:none;text-align:right;color:var(--mut);font-weight:600;cursor:pointer;user-select:none}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}
+.gi{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line);background:#fff}
+.gb{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.8rem}
+.tm{width:40px;flex:none;font-size:.72rem;line-height:1.25;color:var(--mut);text-align:center}
+th small{font-weight:400;font-size:.72rem}
+.m-r .add,.m-r .del,.m-r .bar .sm,.m-r #reset,.m-r .adm,.m-r .foot,.m-a [data-v="l"],.m-a [data-v="d"],.m-a [data-v="k"]{display:none!important}
+.m-r .n{pointer-events:none}
+.m-a .s small{display:none}
+.s{flex:1;outline:none;min-width:0}
+.s small{display:block;color:var(--mut)}
+.s b{font-weight:500}
+.l.ch{background:rgba(240,140,0,.15);border-radius:8px}
+.l.x .s b{text-decoration:line-through;opacity:.6}
+.l.ch .s::after,.l.x .s::after{display:inline-block;margin-top:3px;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:999px;color:#fff}
+.l.ch .s::after{content:"Izmaiņa";background:var(--or)}
+.l.x .s::after{content:"Atcelta";background:#c92a2a}
+.del{border:0;background:none;color:var(--mut);font-size:1.3rem;line-height:1;padding:0 4px;cursor:pointer}
+.add{margin-top:8px;width:100%;border:1px dashed var(--line);background:none;color:var(--acc);border-radius:8px;padding:8px;font-size:.9rem;cursor:pointer}
+.card.chg{border-left:4px solid var(--or)}
+.ci{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.ci [data-f]{outline:none}
+[data-f]:empty::before{content:attr(data-ph);color:var(--mut);font-weight:400}
+.cd{font-weight:700;color:var(--or);min-width:48px}
+.cg{font-weight:600;min-width:48px}
+.cl{min-width:40px;color:var(--mut)}
+.ct{flex:1 1 100%;min-width:0}
+.empty{color:var(--mut);margin:4px 0}
+.sc{overflow-x:auto;margin:6px 0 14px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+th{color:var(--mut);font-weight:600}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+td.b{background:rgba(59,91,219,.18);font-weight:600}
+td.clash{background:#c92a2a;color:#fff;font-weight:700}
+h3{margin:14px 0 4px;font-size:1.05rem}
+.note{color:var(--mut);font-size:.8rem;padding:0 0 24px}
+@media (max-width:700px){.stabs{display:flex}.day{display:none}.day.show{display:block}#app{display:block}}
+@media (min-width:701px){.stabs{display:none}}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Stundu saraksts</h1>
+<p class="sub">7.12.2026. – 11.12.2026.</p>
+<div class="top" id="top"><button data-v="s">Saraksts</button><button data-v="c">Stundu izmaiņas</button><button data-v="k">Ciklogramma</button><button data-v="d">Noslodze pa dienām</button><button data-v="l">Noslodze nedēļā</button></div>
+
+<section class="v" id="vs">
+ <div class="bar"><span id="gico"></span><select id="gsel"></select><button class="sm" id="gadd">+ Grupa</button><button class="sm" id="gdel">Dzēst grupu</button></div>
+ <div class="tabs stabs" id="tabs"></div>
+ <div id="app"></div>
+ <p class="note adm">Nosaukums – pieskarties un labot · numurs – izmaiņa/atcelta · × dzēš stundu. <button class="sm" id="reset">Atjaunot sākotnējo</button></p>
+</section>
+
+<section class="v" id="vc"><div id="chg"></div></section>
+
+<section class="v" id="vk"><div id="cik"></div></section>
+
+<section class="v" id="vl">
+ <h3>Stundu skaits nedēļā</h3>
+ <div class="sc" id="wk"></div>
+ <p class="note">Skolotāji tiek ņemti no saraksta (iekavās aiz priekšmeta). Atceltas stundas netiek skaitītas.</p>
+</section>
+
+<section class="v" id="vd">
+ <h3>Skolotāju noslodze pa dienām</h3>
+ <div class="tabs" id="ltabs"></div>
+ <div class="sc" id="dd"></div>
+ <p class="note">Skolotāji tiek ņemti no saraksta (iekavās aiz priekšmeta). Atceltas stundas netiek skaitītas. Sarkana šūna – skolotājam vienā stundā ir dažādi priekšmeti dažādās grupās. Ja priekšmets ir tas pats, grupas redzamas kopā (piem., AV1-2+DT1-3), tā ir kopējā stunda.</p>
+</section>
+
+<p class="note foot">Izmaiņas saglabājas šajā ierīcē.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const DAYS=[["Pirmdiena","7.12."],["Otrdiena","8.12."],["Trešdiena","9.12."],["Ceturtdiena","10.12."],["Piektdiena","11.12."]];
+const SH=["Pr","Ot","Tr","Ce","Pk"];
+const K="Klienta aprūpes process un pašaprūpe|Siliņa Benita";
+const IKT="Informācijas un komunikācijas tehnoloģijas (1., 2.līmenis)|Ungurs Guntis";
+const LV="Latviešu valoda un literatūra|Gončarova Irina";
+const VK="Valodas, kultūras izpratne un izpausmes (1., 2.līmenis)|Duškina Tatjana";
+const VV="Vācu valoda|Marhileviča Vija",MT="Matemātika I|Kirilova Jekaterina",AV="Angļu valoda I|Duškina Tatjana";
+const DEF=()=>{
+const R=(t,n)=>Array(n).fill(t),E="--";
+const AN="Angļu valoda|Duškina Tatjana",LG="Latviešu valoda I un Literatūra I|Gončarova Irina",LZ="Latviešu valoda I un Literatūra I|Zariņa Ērika",FZ="Fizika I|Vagalis Aivars",SZ="Sociālās zinības un vēsture|Bukevīča Dzintra",VK0="Valodas, kultūras izpratne un izpausmes|Duškina Tatjana",M0="Matemātika|Kirilova Jekaterina";
+const KS=a=>"Klases stunda|"+a,AU=a=>"Audzināšana|"+a,MO="Markeviča Anita, Ostapko Svetlana";
+const VA1="Valsts aizsardzības mācība|Samsonoviča Alise",VA2="Valsts aizsardzības mācība|Daņiļevičs Ēriks";
+const PU="Programmatūras uzturēšana|Gavars Raivis",DD="Datortehnikas drošība|Gavars Raivis",DB="Datu bāzu programmēšana|Gavars Raivis";
+const DM="Demontāža un montāža|Krumpāns Juris",AUP="Automobiļu uzbūves pamati|Dzalbs Andris",RP="Rasēšana|Duškina Tatjana";
+const VAL="Vienkāršu algoritmu izstrāde|Kušnīre Daiga",EN="EIKT nozares tehnisko darbu pamatiemaņas|Kušnīre Daiga";
+const LA="Lekālu apstrāde|Zambare Ruta",PG="Piegriešana|Zambare Ruta",DO="Darba organizācija šūto izstrādājumu izgatavošanā|Balule Iveta",TX="Tekstilmateriālu sagatavošana|Balule Iveta",KK="Komunikācija ar klientu|Balule Iveta";
+const D2="Individuālu koka izstrādājumu izgatavošana II|Dadeika Lauris",JK="Individuālu koka izstrādājumu izgatavošana|Kuklis Jānis";
+const MJ="Mājturības pamati|Balule Iveta",KP="Klienta pamatvajadzību nodrošināšana|Kalviša Antra",VS="Klienta vispārējā veselības stāvokļa un vitālo rādītāju novērtēšana|Siliņa Benita";
+const VT="Virsbūves taisnošana|Dzalbs Andris",KP0="Komunikācijas un prezentēšanas prasmes|Daņiļeviča Velta";
+const MS="Modes un stilu attīstības vēsture|Balule Iveta",SI="Šūto izstrādājumu izgatavošana|Zambare Ruta";
+const DK="Detaļu izgatavošana ar datorizētām kokapstrādes iekārtām|Vanags Normunds",KM="Koksnes mehāniskā apstrāde I|Kuklis Jānis",KO="Koksnes mehāniskās apstrādes organizācija|Dadeika Lauris";
+const PL="Virsbūves plastmasas detaļu remonts|Dzalbs Andris",VM="Virsbūves metināšana|Krumpāns Juris";
+const SL="Šūto izstrādājumu izgatavošana ar laikošanu|Zambare Ruta",KR="Krievu valoda 2.sv.|Drozdovska Žanna";
+const BP="Būvizstrādājumu izgatavošanas procesa plānošana|Kuklis Jānis",KMA="Koka izstrādājumu mehanizētā apdare|Dadeika Lauris";
+const SA="Sociālās aprūpes nodrošināšana|Siliņa Benita",AK="Alternatīvie komunikācijas veidi|Daņiļeviča Velta";
+const g={
+"AP1":[[K,K,K,"Sabiedrības un cilvēka drošība|Siliņa Benita",IKT,IKT,IKT,LV],[K,K,K,AV],[K,K,K,AV,SZ,SZ],[K,K,E,VV,VV,VK,MT,MT],[E,E,VK,K,K,MT,MT]],
+"AV1-2":[[LV,LV,...R(DM,5)],[...R(AUP,4),IKT,IKT,AV,AV],[MT,MT,SZ,SZ,...R(DM,3)],[...R(AUP,4),...R(DM,3)],[FZ,FZ,AUP,AUP,AU(MO),RP,RP]],
+"DT1-3":[[LV,LV,E,E,...R(PU,4)],[...R(PU,4),IKT,IKT,AV,AV],[MT,MT,SZ,SZ],[...R(PU,4),VAL,VAL,EN,EN],[FZ,FZ,PU,PU,AU("Kirilova Jekaterina, Ostapko Svetlana")]],
+"TS1":[[LV,LV,DO,DO,TX,TX,KK,KK],[...R(LA,4),AU(MO),AV,IKT,IKT],[MT,MT,SZ,SZ,TX,TX,DO,DO],[AV,AV,TX,TX,...R(PG,4)],[LA,LA,TX,TX]],
+"KM1":[[...R(D2,4),...R(JK,4)],[...R(JK,4),...R(D2,4)],[...R(D2,4),...R(JK,3),AU("Kuklis Jānis, Ostapko Svetlana")],R(JK,4),R(D2,6)],
+"AP2":[[MJ,MJ,M0,E,VS,VS,VS,KS("Ostapko Svetlana, Siliņa Benita")],[...R(KP,4),...R(MJ,4)],[SZ,SZ,MJ,MJ,VK,VK],[MJ,MJ,VS,VS,VS,E,AN,AN],[VK,MJ,E,LG,LG,VS,VS]],
+"AV2-2":[R(VA1,8),[E,E,LZ,LZ,...R(VT,4)],[...R(VT,4),LZ,LZ,SZ,SZ],[LZ,LZ,E,KS(MO),...R(VT,4)],[LZ,LZ,FZ,FZ,AN]],
+"DT2-3":[R(VA2,8),[E,KS(MO),LZ,LZ,PU,PU,DD,DD],[PU,PU,DD,DD,LZ,LZ,SZ,SZ],[LZ,LZ,AN,AN,...R(KP0,4)],[LZ,LZ,FZ,FZ]],
+"TS2":[[LZ,LZ,VV,MT,MT,VK0,SI,SI],[...R(MS,4),...R(SI,4)],[...R(SI,4),E,KS(MO),VV,VV],[MT,MT,LZ,LZ,...R(MS,4)],[VV,AN,LZ,LZ]],
+"MG2-2":[[LZ,LZ,VV,MT,MT,VK0],R(DK,8),[KS("Kuklis Jānis, Ostapko Svetlana"),KM,KM,KM,KO,KO,VV,VV],[MT,MT,LZ,LZ,...R(KM,4)],[VV,AN,LZ,LZ]],
+"AV3-2":[[...R(PL,4),AN,LG,LG,KS(MO)],[AN,AN,MT,MT,VM,VM,VM],[...R(VM,4),PL,PL,PL],[E,E,MT,MT,AN,LG,LG,LG],[...R(VM,4),FZ,FZ,FZ,VK]],
+"DP3-5":[[...R(DB,4),AN,LG,LG,KS("Ostapko Svetlana, Ungurs Guntis")],[AN,AN,MT,MT,VV,VV],[E,E,E,E,...R(DB,4)],[E,E,MT,MT,AN,LG,LG,LG],[DB,DB,VV,VV,FZ,FZ,FZ]],
+"TS3":[[...R(SL,6),KR,KR],[E,KS(MO),KR,KR,AN,LG,LG,LG],R(VA1,8),[...R(SL,4),KR,KR],[KR,KR,SL,SL,SL,LG,LG]],
+"BG3-2":[[BP,BP,BP,KS("Kuklis Jānis"),...R(KMA,4)],[...R(KMA,4),AN,LG,LG,LG],[VK,VK,VK,MT,MT,E,KMA,KMA],R(DK,6),[MT,MT,BP,BP,BP,LG,LG]],
+"AP3":[[MT,MT,AN,AN],[E,E,AN,SA,SA,SA,KS("Ostapko Svetlana, Siliņa Benita"),MT],R(VA2,8),[E,E,E,E,LG,SA,SA,SA],[SA,SA,SA,AN,AK,AK,AK]]
+};
+Object.keys(g).forEach(n=>g[n]=g[n].map(d=>d.map(t=>({t,st:""}))));
+return g};
+const KEY="sched-v4",CK="ap1-changes-v1";
+const ADM=true;
+const rd=(k,f)=>{if(!ADM)return f;try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?f:v}catch(e){return f}};
+const APPVER="2026-12-07";
+if(ADM){try{if(localStorage.getItem("appver")!==APPVER){Object.keys(localStorage).filter(k=>k==="sched-v4"||k==="sched-v3"||k==="ap1-schedule-v2"||k.indexOf("seeded-")===0).forEach(k=>localStorage.removeItem(k));localStorage.setItem("appver",APPVER)}}catch(e){}}
+let ST=rd(KEY,null);
+if(!ST)ST={g:DEF(),cur:"AP1"};
+let C=rd(CK,[]);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const saveC=()=>{try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}};
+const pal=["#3b5bdb","#e8590c","#2f9e44","#ae3ec9","#0c8599","#c2255c","#f08c00"],colors={};
+const col=n=>colors[n]||(colors[n]=pal[Object.keys(colors).length%pal.length]);
+const _d=Math.floor((new Date().setHours(0,0,0,0)-new Date(2026,11,7))/864e5),wd=_d>=0&&_d<5?_d:-1;
+let curDay=wd>=0?wd:0,loadDay=curDay,view="s";
+const G=()=>ST.g[ST.cur];
+const BELL=[["8.20","9.00"],["9.10","9.50"],["10.00","10.40"],["10.50","11.30"],["12.00","12.40"],["12.50","13.30"],["13.40","14.20"],["14.30","15.10"]];
+
+/* skats */
+const HS=(location.hash||"").slice(1);
+const MODE="f";
+document.body.className=MODE==="f"?"":"m-r m-"+MODE;
+const ro=()=>{if(MODE!=="f")document.querySelectorAll("[contenteditable]").forEach(e=>e.removeAttribute("contenteditable"))};
+if(MODE!=="f")new MutationObserver(ro).observe(document.body,{childList:true,subtree:true});
+window.addEventListener("hashchange",()=>location.reload());
+if(MODE==="f")document.querySelector(".sub").textContent+=" · versija "+APPVER;
+document.querySelector(".sub").textContent+=MODE==="a"?" · audzēkņiem":MODE==="t"?" · skolotājiem":"";
+function setView(v){if((MODE==="a"&&v==="l")||(MODE==="a"&&(v==="d"||v==="k")))v="s";view=v;
+ document.querySelectorAll(".v").forEach(e=>e.classList.toggle("on",e.id==="v"+v));
+ document.querySelectorAll("#top button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ if(v==="s")rSched();if(v==="c")rChg();if(v==="l"||v==="d")rLoad();if(v==="k")rCik();}
+$("top").onclick=e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)};
+
+/* saraksts */
+const LOGO="data:image/jpeg;base64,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";
+const ICONS={AP1:LOGO,AP2:LOGO};
+function gIcon(){const n=ST.cur;$("gico").innerHTML=ICONS[n]?`<img class="gi" src="${ICONS[n]}" alt="${esc(n)}">`:`<div class="gb" style="background:${col(n)}">${esc(n.slice(0,3))}</div>`}
+function rSched(){
+ gIcon();
+ $("gsel").innerHTML=Object.keys(ST.g).map(n=>`<option${n===ST.cur?" selected":""}>${esc(n)}</option>`).join("");
+ const app=$("app"),tabs=$("tabs");app.innerHTML="";tabs.innerHTML="";
+ DAYS.forEach((d,i)=>{
+  const el=document.createElement("section");el.className="day"+(i===wd?" today":"");el.dataset.i=i;
+  el.innerHTML=`<h2>${d[0]}<span>${d[1]}2026.</span></h2>`;
+  G()[i].forEach((x,j)=>{
+   const [s,t]=x.t.split("|");
+   const r=document.createElement("div");r.className="l "+(x.st||"");
+   r.innerHTML=`<div class="n" data-i="${i}" data-j="${j}">${j+1}.</div><div class="dot" style="background:${col(s)}"></div><div class="tm">${BELL[j]?BELL[j][0]+"<br>"+BELL[j][1]:""}</div><div class="s" contenteditable="true" data-i="${i}" data-j="${j}"><b>${esc(s)}</b>${t!==undefined?`<small>${esc(t)}</small>`:""}</div><button class="del" data-i="${i}" data-j="${j}" aria-label="Dzēst">&times;</button>`;
+   el.appendChild(r);
+  });
+  el.insertAdjacentHTML("beforeend",`<button class="add" data-i="${i}">+ Pievienot stundu</button>`);
+  app.appendChild(el);
+  const b=document.createElement("button");b.textContent=d[0];b.dataset.i=i;b.onclick=()=>showDay(i);tabs.appendChild(b);
+ });
+ showDay(curDay);
+}
+function showDay(i){curDay=i;
+ document.querySelectorAll("#app .day").forEach(e=>e.classList.toggle("show",+e.dataset.i===i));
+ document.querySelectorAll("#tabs button").forEach(e=>e.classList.toggle("on",+e.dataset.i===i));}
+$("app").addEventListener("input",e=>{
+ const s=e.target.closest(".s");if(!s)return;
+ const b=s.querySelector("b"),sm=s.querySelector("small");
+ G()[s.dataset.i][s.dataset.j].t=(b?b.textContent:s.textContent)+"|"+(sm?sm.textContent:"");save();});
+$("app").addEventListener("click",e=>{
+ const n=e.target.closest(".n");
+ if(n){const x=G()[n.dataset.i][n.dataset.j];x.st={"":"ch",ch:"x",x:""}[x.st||""];save();
+  n.parentElement.classList.remove("ch","x");if(x.st)n.parentElement.classList.add(x.st);return}
+ const d=e.target.closest(".del");
+ if(d){G()[d.dataset.i].splice(+d.dataset.j,1);save();rSched();return}
+ const a=e.target.closest(".add");
+ if(a){const i=+a.dataset.i;G()[i].push({t:"Jauna stunda|Pasniedzējs",st:"ch"});save();rSched();
+  const r=document.querySelectorAll('#app .day[data-i="'+i+'"] .s');r[r.length-1].focus();}
+});
+$("gsel").onchange=e=>{ST.cur=e.target.value;save();rSched()};
+$("gadd").onclick=()=>{const n=(prompt("Grupas nosaukums (piem., AP2):")||"").trim();
+ if(n&&!ST.g[n]){ST.g[n]=DAYS.map(()=>[]);ST.cur=n;save();rSched()}};
+$("gdel").onclick=()=>{if(Object.keys(ST.g).length<2)return alert("Jāpaliek vismaz vienai grupai.");
+ if(!confirm("Dzēst grupu "+ST.cur+"?"))return;delete ST.g[ST.cur];ST.cur=Object.keys(ST.g)[0];save();rSched()};
+$("reset").onclick=()=>{if(!confirm("Atjaunot visus sarakstus no faila? Tavi labojumi šajā ierīcē tiks dzēsti."))return;
+ try{Object.keys(localStorage).filter(k=>k==="sched-v4"||k==="sched-v3"||k==="ap1-schedule-v2"||k.indexOf("seeded-")===0).forEach(k=>localStorage.removeItem(k))}catch(e){}
+ location.reload()};
+
+/* stundu izmaiņas */
+const PUB=[];
+const EV=[];
+const LEG=[["🟤","Tikšanās ar uzņēmējiem"],["🟡","Profesionālās meistarības konkursi"],["🟠","Pasākumi"],["🟢","Sporta sacensības"],["🔴","Konkursi"],["🔵","Olimpiādes"],["🟣","Kursi"]];
+function rCik(){
+ const WD=["Svētdiena","Pirmdiena","Otrdiena","Trešdiena","Ceturtdiena","Piektdiena","Sestdiena"];
+ const n=new Date(),p2=v=>String(v).padStart(2,"0"),td=n.getFullYear()+"-"+p2(n.getMonth()+1)+"-"+p2(n.getDate());
+ const rows=EV.slice().sort((a,b)=>a.d<b.d?-1:1).map(e=>{const p=e.d.split("-"),dt=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
+  return `<div class="ci" style="${e.d<td?"opacity:.55":""}"><div class="cd">${+p[2]}.${p[1]}.</div><div class="cl" style="min-width:90px">${WD[dt.getUTCDay()]}</div><div class="ct" style="flex:1 1 60%">${e.c} ${esc(e.t)}</div></div>`}).join("");
+ $("cik").innerHTML=`<div class="card chg"><h3 style="margin:0 0 4px">Aktivitāšu kalendārs · decembris 2026</h3>${rows||'<p class="empty">Nav ierakstu.</p>'}</div><p class="note">${LEG.map(l=>l[0]+" "+l[1]).join(" · ")}</p>`;
+}
+function pubHtml(){return `<div class="card chg"><h3 style="margin:0 0 4px">Aktuālās izmaiņas</h3>`+(PUB.length?PUB.map(c=>`<div class="ci"><div class="cd">${esc(c.d)}</div><div class="cg">${esc(c.g)}</div><div class="cl">${esc(c.l)}</div><div class="ct">${esc(c.t)}</div></div>`).join(""):`<p class="empty">Izmaiņu nav.</p>`)+`</div>`}
+function rChg(){
+ if(MODE!=="f"){$("chg").innerHTML=pubHtml();return}
+ $("chg").innerHTML=pubHtml()+`<h3>Mani ieraksti (redzu tikai es)</h3><div class="card chg">`+(C.length?"":`<p class="empty">Izmaiņu nav.</p>`)+C.map((c,i)=>
+  `<div class="ci"><div class="cd" contenteditable="true" data-i="${i}" data-f="d" data-ph="datums">${esc(c.d)}</div><div class="cg" contenteditable="true" data-i="${i}" data-f="g" data-ph="grupa">${esc(c.g)}</div><div class="cl" contenteditable="true" data-i="${i}" data-f="l" data-ph="stunda">${esc(c.l)}</div><button class="del" data-i="${i}" aria-label="Dzēst">&times;</button><div class="ct" contenteditable="true" data-i="${i}" data-f="t" data-ph="kas mainījies">${esc(c.t)}</div></div>`).join("")+
+  `<button class="add" id="addc">+ Pievienot izmaiņas</button></div>`;
+}
+$("chg").addEventListener("input",e=>{const x=e.target.closest("[data-f]");if(!x)return;C[x.dataset.i][x.dataset.f]=x.textContent;saveC()});
+$("chg").addEventListener("click",e=>{
+ const d=e.target.closest(".del");
+ if(d){C.splice(+d.dataset.i,1);saveC();rChg();return}
+ if(e.target.closest("#addc")){const n=new Date(),p=v=>String(v).padStart(2,"0");
+  C.push({d:p(n.getDate())+"."+p(n.getMonth()+1)+".",g:"",l:"",t:""});saveC();rChg();
+  const f=$("chg").querySelectorAll('[data-f="g"]');f[f.length-1].focus();}
+});
+
+/* skolotāju noslodze */
+function calc(){const M={};
+ for(const gn in ST.g)ST.g[gn].forEach((day,i)=>day.forEach((x,j)=>{
+  if(x.st==="x")return;
+  (x.t.split("|")[1]||"").split(",").map(s=>s.trim()).filter(Boolean).forEach(tn=>{
+   M[tn]=M[tn]||{};M[tn][i]=M[tn][i]||{};M[tn][i][j]=M[tn][i][j]||[];M[tn][i][j].push({g:gn,s:x.t.split("|")[0]});});}));
+ return M;}
+function rLoad(){
+ const M=calc(),names=Object.keys(M).sort((a,b)=>a.localeCompare(b,"lv"));
+ if(!names.length){$("wk").innerHTML=`<p class="empty">Nav datu.</p>`;$("dd").innerHTML="";$("ltabs").innerHTML="";return}
+ let h=`<table><tr><th>Skolotājs</th>${SH.map(s=>`<th>${s}</th>`).join("")}<th>Kopā</th></tr>`;
+ names.forEach(n=>{let tot=0;
+  h+=`<tr><td>${esc(n)}</td>`+DAYS.map((_,i)=>{const c=Object.keys(M[n][i]||{}).length;tot+=c;return c?`<td class="b">${c}</td>`:`<td></td>`}).join("")+`<td><b>${tot}</b></td></tr>`;});
+ $("wk").innerHTML=h+"</table>";
+ $("ltabs").innerHTML=DAYS.map((d,i)=>`<button data-i="${i}" class="${i===loadDay?"on":""}">${d[0]} ${d[1]}</button>`).join("");
+ let max=8;for(const gn in ST.g)max=Math.max(max,ST.g[gn][loadDay].length);
+ let t=`<table><tr><th>Skolotājs</th>${Array.from({length:max},(_,j)=>`<th>${j+1}<br><small>${BELL[j]?BELL[j][0]+"–"+BELL[j][1]:""}</small></th>`).join("")}</tr>`;
+ names.forEach(n=>{t+=`<tr><td>${esc(n)}</td>`;
+  for(let j=0;j<max;j++){const g=(M[n][loadDay]||{})[j];
+   const subs=g?new Set(g.map(o=>o.s)):null;
+   t+=!g?`<td></td>`:subs.size>1?`<td class="clash">${esc(g.map(o=>o.g).join(", "))}</td>`:`<td class="b">${esc(g.map(o=>o.g).join("+"))}</td>`;}
+  t+="</tr>";});
+ $("dd").innerHTML=t+"</table>";
+}
+$("ltabs").onclick=e=>{const b=e.target.closest("button");if(b){loadDay=+b.dataset.i;rLoad()}};
+
+setView("s");
+</script>
+</body>
+</html>
